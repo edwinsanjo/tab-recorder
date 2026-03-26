@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Tab Recorder</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+
+    :root {
+      --bg-slate-900: #0f172a;
+      --bg-slate-800: #1e293b;
+      --bg-slate-700: #334155;
+      --teal-600: #0d9488;
+      --teal-500: #14b8a6;
+      --red-500: #ef4444;
+      --text-slate-100: #f1f5f9;
+      --text-slate-400: #94a3b8;
+      --border-slate-700: #334155;
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      width: 340px;
+      font-family: 'Inter', -apple-system, sans-serif;
+      background: var(--bg-slate-900);
+      color: var(--text-slate-100);
+      overflow: hidden;
+    }
+
+    .container {
+      display: flex;
+      flex-direction: column;
+      padding: 16px;
+    }
+
+    /* Header */
+    .header {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 24px;
+    }
+
+    .header .logo {
+      width: 36px;
+      height: 36px;
+      border-radius: 8px;
+      background: var(--teal-600);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+      box-shadow: 0 4px 12px rgba(13, 148, 136, 0.3);
+    }
+
+    .header-text h1 {
+      font-size: 14px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+    }
+
+    .header-text p {
+      font-size: 11px;
+      color: var(--text-slate-400);
+    }
+
+    /* Status Card */
+    .status-card {
+      background: var(--bg-slate-800);
+      border: 1px solid var(--border-slate-700);
+      border-radius: 12px;
+      padding: 20px;
+      margin-bottom: 16px;
+      text-align: center;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      height: 24px;
+      padding: 0 10px;
+      border-radius: 12px;
+      font-size: 10px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      margin-bottom: 12px;
+    }
+
+    .badge.idle { background: var(--bg-slate-700); color: var(--text-slate-400); }
+    .badge.recording { background: rgba(239, 68, 68, 0.2); color: var(--red-500); }
+    .badge.saving { background: rgba(13, 148, 136, 0.2); color: var(--teal-500); }
+
+    .badge .dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: currentColor;
+    }
+
+    .badge.recording .dot { animation: pulse 1.5s infinite; }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.4; transform: scale(0.8); }
+    }
+
+    .timer {
+      font-size: 32px;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      margin-bottom: 4px;
+    }
+
+    .timer-sub {
+      font-size: 11px;
+      color: var(--text-slate-400);
+    }
+
+    /* Controls */
+    .controls {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .mic-toggle {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 14px;
+      background: var(--bg-slate-800);
+      border: 1px solid var(--border-slate-700);
+      border-radius: 10px;
+    }
+
+    .mic-info {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 13px;
+      color: var(--text-slate-400);
+    }
+
+    .switch {
+      position: relative;
+      width: 36px;
+      height: 20px;
+    }
+
+    .switch input { opacity: 0; width: 0; height: 0; }
+
+    .slider {
+      position: absolute;
+      cursor: pointer;
+      inset: 0;
+      background: var(--bg-slate-700);
+      border-radius: 10px;
+      transition: 0.3s;
+    }
+
+    .slider:before {
+      content: "";
+      position: absolute;
+      height: 14px;
+      width: 14px;
+      left: 3px;
+      bottom: 3px;
+      background: var(--text-slate-400);
+      border-radius: 50%;
+      transition: 0.3s;
+    }
+
+    input:checked + .slider { background: var(--teal-600); }
+    input:checked + .slider:before { transform: translateX(16px); background: white; }
+
+    .record-btn {
+      width: 100%;
+      height: 44px;
+      border: none;
+      border-radius: 10px;
+      background: var(--teal-600);
+      color: white;
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: all 0.2s;
+    }
+
+    .record-btn:hover { background: var(--teal-500); transform: translateY(-1px); }
+    .record-btn.stop { background: var(--red-500); }
+    .record-btn.stop:hover { background: #f87171; }
+    .record-btn:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
+
+    .error-msg {
+      margin-top: 12px;
+      padding: 8px 12px;
+      background: rgba(239, 68, 68, 0.1);
+      border: 1px solid rgba(239, 68, 68, 0.3);
+      border-radius: 8px;
+      color: var(--red-500);
+      font-size: 11px;
+      display: none;
+    }
+
+    .error-msg.visible { display: block; }
+
+    .footer {
+      margin-top: 16px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border-slate-700);
+      text-align: center;
+      font-size: 10px;
+      color: var(--text-slate-400);
+      letter-spacing: 0.02em;
+    }
+
+    /* History Section */
+    .history-section {
+      margin-top: 24px;
+      padding-top: 16px;
+      border-top: 1px solid var(--border-slate-700);
+    }
+
+    .history-title {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--text-slate-400);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      margin-bottom: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .history-list {
+      max-height: 120px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .history-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 10px;
+      background: rgba(255, 255, 255, 0.03);
+      border-radius: 8px;
+      font-size: 12px;
+    }
+
+    .history-item-icon {
+      font-size: 14px;
+      opacity: 0.6;
+    }
+
+    .history-item-info {
+      flex: 1;
+    }
+
+    .history-item-date {
+      font-weight: 600;
+      color: var(--text-slate-100);
+      display: block;
+    }
+
+    .history-item-meta {
+      font-size: 10px;
+      color: var(--text-slate-400);
+    }
+
+    .history-download-btn {
+      width: 28px;
+      height: 28px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: rgba(13, 148, 136, 0.15);
+      border-radius: 6px;
+      color: var(--teal-400);
+      text-decoration: none;
+      font-size: 14px;
+      transition: all 0.2s;
+    }
+
+    .history-download-btn:hover {
+      background: var(--teal-600);
+      color: white;
+    }
+
+    .no-history {
+      font-size: 11px;
+      color: var(--text-slate-400);
+      text-align: center;
+      padding: 12px;
+      font-style: italic;
+    }
+
+    /* Scrollbar */
+    .history-list::-webkit-scrollbar { width: 4px; }
+    .history-list::-webkit-scrollbar-track { background: transparent; }
+    .history-list::-webkit-scrollbar-thumb { background: var(--bg-slate-700); border-radius: 2px; }
+  </style>
+</head>
+<body>
+  <div class="container" id="popup-body">
+    <div class="header">
+      <div class="logo">🎬</div>
+      <div class="header-text">
+        <h1>Tab Recorder</h1>
+        <p>Optimized for Google Meet</p>
+      </div>
+    </div>
+
+    <div class="status-card">
+      <div class="badge idle" id="status-badge">
+        <div class="dot"></div>
+        <span id="status-label">Idle</span>
+      </div>
+      <div class="timer" id="timer">00:00:00</div>
+      <div class="timer-sub" id="timer-sub">Ready to capture this tab</div>
+    </div>
+
+    <div class="controls">
+      <button class="record-btn" id="record-btn">
+        <span id="btn-icon">⏺</span>
+        <span id="btn-text">Start Recording</span>
+      </button>
+
+      <div class="history-section">
+        <div class="history-title">
+          <span>Recent Recordings</span>
+          <span id="history-count">0</span>
+        </div>
+        <div class="history-list" id="history-list">
+          <div class="no-history">No recordings yet</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="error-msg" id="error-msg"></div>
+
+    <div class="footer">
+      STREAMS TO DISK · VP9/OPUS · SEEKABLE WEBM
+    </div>
+  </div>
+
+  <script src="../scripts/popup.js"></script>
+</body>
+</html>

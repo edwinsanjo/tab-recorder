@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Welcome — Tab Recorder</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700&display=swap');
+    
+    :root {
+      --bg-slate-950: #020617;
+      --bg-slate-900: #0f172a;
+      --bg-slate-800: #1e293b;
+      --teal-500: #14b8a6;
+      --teal-400: #2dd4bf;
+      --indigo-500: #6366f1;
+      --text-slate-50: #f8fafc;
+      --text-slate-400: #94a3b8;
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    
+    body {
+      font-family: 'Outfit', sans-serif;
+      background: var(--bg-slate-950);
+      color: var(--text-slate-50);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow-x: hidden;
+    }
+
+    /* Animated background glow */
+    .glow {
+      position: fixed;
+      width: 600px;
+      height: 600px;
+      background: radial-gradient(circle, rgba(20, 184, 166, 0.15) 0%, rgba(99, 102, 241, 0.05) 50%, transparent 100%);
+      top: -200px;
+      right: -200px;
+      z-index: -1;
+      filter: blur(80px);
+    }
+
+    .container {
+      width: 100%;
+      max-width: 640px;
+      padding: 64px 48px;
+      text-align: center;
+      background: rgba(30, 41, 59, 0.4);
+      backdrop-filter: blur(20px);
+      border-radius: 32px;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+      animation: fadeIn 0.8s ease-out;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .logo-container {
+      position: relative;
+      width: 96px;
+      height: 96px;
+      margin: 0 auto 32px;
+    }
+
+    .logo {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(135deg, var(--teal-500), var(--indigo-500));
+      border-radius: 24px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 48px;
+      box-shadow: 0 10px 25px rgba(20, 184, 166, 0.4);
+      z-index: 1;
+    }
+
+    .logo-ring {
+      position: absolute;
+      inset: -8px;
+      border: 2px solid var(--teal-500);
+      border-radius: 30px;
+      opacity: 0.3;
+      animation: pulse-ring 2s infinite;
+    }
+
+    @keyframes pulse-ring {
+      0% { transform: scale(1); opacity: 0.3; }
+      50% { transform: scale(1.1); opacity: 0.1; }
+      100% { transform: scale(1); opacity: 0.3; }
+    }
+
+    h1 { font-size: 36px; font-weight: 700; margin-bottom: 12px; letter-spacing: -0.02em; }
+    .subtitle { font-size: 18px; color: var(--text-slate-400); margin-bottom: 56px; }
+
+    /* Pin Section */
+    .pin-instruction {
+      background: var(--bg-slate-900);
+      padding: 32px;
+      border-radius: 24px;
+      border: 1px solid rgba(255, 255, 255, 0.05);
+      margin-bottom: 48px;
+      text-align: left;
+    }
+
+    .pin-title { 
+      font-size: 14px; 
+      font-weight: 600; 
+      color: var(--teal-400); 
+      text-transform: uppercase; 
+      letter-spacing: 0.1em; 
+      margin-bottom: 20px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .step {
+      display: flex;
+      align-items: center;
+      gap: 20px;
+      padding: 16px;
+      background: rgba(255, 255, 255, 0.03);
+      border-radius: 16px;
+      margin-bottom: 12px;
+      transition: all 0.2s;
+    }
+
+    .step:hover { background: rgba(255, 255, 255, 0.06); transform: translateX(4px); }
+
+    .step-icon {
+      width: 40px;
+      height: 40px;
+      background: var(--bg-slate-800);
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 18px;
+      color: var(--teal-400);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .step-text { font-size: 15px; font-weight: 500; flex: 1; }
+    .step-key { 
+      padding: 4px 8px; 
+      background: var(--bg-slate-800); 
+      border: 1px solid rgba(255, 255, 255, 0.2); 
+      border-radius: 6px; 
+      font-size: 12px; 
+      color: var(--text-slate-50); 
+      font-family: inherit;
+    }
+
+    .btn {
+      width: 100%;
+      padding: 20px;
+      border: none;
+      border-radius: 16px;
+      background: linear-gradient(135deg, var(--teal-500), var(--indigo-500));
+      color: white;
+      font-family: inherit;
+      font-size: 16px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.3s;
+      box-shadow: 0 10px 20px rgba(0, 0, 0, 0.3);
+    }
+
+    .btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 15px 30px rgba(20, 184, 166, 0.3);
+      filter: brightness(1.1);
+    }
+
+    .footer {
+      margin-top: 48px;
+      font-size: 12px;
+      color: var(--text-slate-400);
+      display: flex;
+      justify-content: center;
+      gap: 24px;
+    }
+    .footer-item { display: flex; align-items: center; gap: 6px; }
+
+  </style>
+</head>
+<body>
+  <div class="glow"></div>
+  <div class="container">
+    <div class="logo-container">
+      <div class="logo-ring"></div>
+      <div class="logo">⏺</div>
+    </div>
+
+    <h1>Welcome to Tab Recorder</h1>
+    <p class="subtitle">Premium tab capture engine optimized for Google Meet.</p>
+    
+    <div class="pin-instruction">
+      <div class="pin-title">
+        <span>📌</span>
+        <span>Crucial Setup Step</span>
+      </div>
+      
+      <div class="step">
+        <div class="step-icon">🧩</div>
+        <div class="step-text">Click the <strong>Extensions</strong> puzzle icon in the toolbar</div>
+      </div>
+
+      <div class="step">
+        <div class="step-icon">📌</div>
+        <div class="step-text">Find <strong>Tab Recorder</strong> and click the pin icon</div>
+      </div>
+
+      <div class="step">
+        <div class="step-icon">📹</div>
+        <div class="step-text">Navigate to **Google Meet** to activate the recording tools</div>
+      </div>
+    </div>
+    
+    <button class="btn" id="got-it-btn">I've Pinned It — Let's Go!</button>
+    
+    <div class="footer">
+      <div class="footer-item"><span>🚀</span> Multi-hour sessions</div>
+      <div class="footer-item"><span>🔒</span> Privacy focused</div>
+      <div class="footer-item"><span>💾</span> Direct-to-disk</div>
+    </div>
+  </div>
+
+  <script src="../scripts/welcome.js"></script>
+</body>
+</html>

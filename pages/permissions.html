@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Microphone Setup — Tab Recorder</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+    
+    :root {
+      --bg-slate-900: #0f172a;
+      --bg-slate-800: #1e293b;
+      --teal-600: #0d9488;
+      --teal-500: #14b8a6;
+      --text-slate-100: #f1f5f9;
+      --text-slate-400: #94a3b8;
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    
+    body {
+      font-family: 'Inter', -apple-system, sans-serif;
+      background: var(--bg-slate-900);
+      color: var(--text-slate-100);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 400px;
+      padding: 32px;
+      text-align: center;
+      background: var(--bg-slate-800);
+      border-radius: 20px;
+      border: 1px solid #334155;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+    }
+
+    .icon {
+      width: 56px;
+      height: 56px;
+      background: var(--teal-600);
+      border-radius: 14px;
+      margin: 0 auto 20px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 28px;
+    }
+
+    h1 { font-size: 20px; font-weight: 700; margin-bottom: 8px; }
+    p { font-size: 14px; color: var(--text-slate-400); margin-bottom: 24px; line-height: 1.5; }
+
+    .btn {
+      width: 100%;
+      padding: 14px;
+      border: none;
+      border-radius: 10px;
+      background: var(--teal-600);
+      color: white;
+      font-family: inherit;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+
+    .btn:hover { background: var(--teal-500); transform: translateY(-1px); }
+    .btn:disabled { opacity: 0.5; cursor: default; transform: none; }
+
+    .status {
+      margin-top: 16px;
+      font-size: 13px;
+      color: var(--text-slate-400);
+    }
+    
+    .hint {
+      margin-top: 20px;
+      font-size: 12px;
+      color: #64748b;
+      line-height: 1.4;
+      display: none;
+    }
+    .hint.visible { display: block; }
+
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="icon">🎤</div>
+    <h1>Allow Microphone</h1>
+    <p>We need your mic to capture audio. A browser prompt will appear when you click below.</p>
+    
+    <button class="btn" id="grant-btn">Unlock Microphone →</button>
+    
+    <div class="status" id="status-text">Click the button to start.</div>
+    
+    <div class="hint" id="denied-hint">
+      ⚠️ Prompt blocked? Click the 🔒 lock icon in the address bar and set Microphone to **Allow**, then try again.
+    </div>
+  </div>
+
+  <script src="../scripts/permissions.js"></script>
+</body>
+</html>
